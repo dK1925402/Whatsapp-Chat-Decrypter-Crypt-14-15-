@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WhatsApp Web Archive Viewer</title>
+    <!-- Offline CSS Asset fallback -->
+    <link rel="stylesheet" href="/static/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+<div class="app-container" x-data="whatsappApp">
+    
+    <!-- WhatsApp Splash Screen Loading Overlay -->
+    <div class="loading-overlay" x-show="dbReady && loadingProgress < 100" style="display: none;">
+        <div class="loading-content">
+            <div class="loading-logo">
+                <img src="/logo.png" alt="Logo" style="width: 60px; height: 60px; object-fit: contain;">
+            </div>
+            <div class="loading-progress-bar">
+                <div class="loading-progress-fill" :style="{ width: loadingProgress + '%' }"></div>
+            </div>
+            <div class="loading-title" x-text="'Loading WhatsApp (' + loadingProgress + '%)'">Loading WhatsApp (0%)</div>
+            <div class="loading-subtitle">Preparing your chats. Keep this window open.</div>
+            <div class="loading-footer">
+                <div class="loading-footer-encrypt">
+                    <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor">
+                        <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/>
+                    </svg>
+                    <span>End-to-End Encrypted</span>
+                </div>
+                <div class="loading-footer-text">WhatsApp Archive Viewer</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- WhatsApp Upload Database / Forensic Workspace Screen -->
+    <div class="upload-screen" x-show="!dbReady" style="display: none;">
+        <!-- 1. Top Glassmorphic Navbar -->
+        <header class="setup-navbar">
+            <div class="setup-logo">
+                <img src="/logo.png" alt="Logo" style="width: 28px; height: 28px; object-fit: contain; border-radius: 4px;">
+                <span class="fw-bold tracking-tight">WhatsApp Forensic Toolkit</span>
+            </div>
+            <div class="setup-nav-links">
+                <button class="setup-nav-btn" :class="{ 'active': setupTab === 'home' }" @click="setupTab = 'home'">Home</button>
+                <button class="setup-nav-btn" :class="{ 'active': setupTab === 'downloads' }" @click="setupTab = 'downloads'">Download Decrypter</button>
+            </div>
+        </header>
+
+        <!-- 2. Workspace Body Panels -->
+        <main class="setup-body">
+            <!-- Home Panel: upload decrypted database file directly -->
+            <div class="setup-tab-panel" x-show="setupTab === 'home'" x-transition>
+                <div class="setup-grid">
+                    <!-- Left: Toolkit summary and feature cards -->
+                    <div class="setup-info-col">
+                        <h1 class="setup-title-glow">WhatsApp Web<br>Archive Viewer</h1>
+                        <p class="text-secondary leading-relaxed" style="font-size: 15px;">An offline forensics intelligence and analytics panel to explore, extract, and report on database backups.</p>
+                        
+                        <div class="setup-features-list">
+                            <div class="setup-feature-card">
+                                <div class="setup-feature-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                                    </svg>
+                                </div>
+                                <div class="setup-feature-details">
+                                    <h6>Forensic Investigation & Triage</h6>
+                                    <p>Browse direct chats and group interactions, inspect attachments, and view media galleries, replies, and system-level events.</p>
+                                </div>
+                            </div>
+                            
+                            <div class="setup-feature-card">
+                                <div class="setup-feature-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                                        <polyline points="2 17 12 22 22 17"></polyline>
+                                        <polyline points="2 12 12 17 22 12"></polyline>
+                                    </svg>
+                                </div>
+                                <div class="setup-feature-details">
+                                    <h6>AI-Powered Threat Profiling</h6>
+                                    <p>Extract forensic entities such as UPI IDs, emails, bank accounts, and phone numbers. Trace chronological timelines and run risk-level score audits.</p>
+                                </div>
+                            </div>
+                            
+                            <div class="setup-feature-card">
+                                <div class="setup-feature-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <line x1="18" y1="20" x2="18" y2="10"></line>
+                                        <line x1="12" y1="20" x2="12" y2="4"></line>
+                                        <line x1="6" y1="20" x2="6" y2="14"></line>
+                                    </svg>
+                                </div>
+                                <div class="setup-feature-details">
+                                    <h6>Intelligence Dashboard & Timeline</h6>
+                                    <p>Graph user message volume over time, view monthly indicators, and render interaction contribution maps (days vs hours).</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Right: Direct file upload dropzone -->
+                    <div class="setup-card">
+                        <h4 class="mb-3 text-white fw-bold">Load SQLite Archive</h4>
+                        <p class="text-secondary small mb-4">Select or drop a decrypted SQLite database (e.g. <code>msgstore.db</code> or <code>archive.db</code>) to initialize the interactive workspace explorer.</p>
+                        
+                        <!-- Drag & Drop Area -->
+                        <div class="drag-drop-zone py-5" 
+                             :class="{ 'dragover': isDragOver }"
+                             @dragover.prevent="isDragOver = true"
+                             @dragleave.prevent="isDragOver = false"
+                             @drop.prevent="isDragOver = false; handleFileUpload($event.dataTransfer.files)">
+                             
+                            <div class="drag-drop-content" x-show="!uploading && !compiling">
+                                <svg viewBox="0 0 24 24" width="48" height="48" fill="var(--wa-text-secondary)" class="mb-3 text-secondary">
+                                    <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/>
+                                </svg>
+                                <h6 class="text-white">Drag & Drop database here</h6>
+                                <p class="text-secondary small m-0">or click to browse local files</p>
+                            </div>
+                            
+                            <!-- Upload Progress -->
+                            <div class="upload-progress-container" x-show="uploading">
+                                <div class="spinner-border text-success mb-3" role="status"></div>
+                                <h6 class="mb-2 text-white">Uploading database...</h6>
+                                <div class="progress mb-2" style="height: 6px; background-color: var(--wa-bg-hover); max-width: 250px; margin: 0 auto;">
+                                    <div class="progress-bar bg-success" role="progressbar" :style="{ width: uploadProgress + '%' }"></div>
+                                </div>
+                                <span class="small text-secondary" x-text="uploadProgress + '%'">0%</span>
+                            </div>
+                            
+                            <!-- Compiling Database -->
+                            <div class="upload-progress-container" x-show="compiling">
+                                <div class="spinner-grow text-success mb-3" role="status"></div>
+                                <h6 class="mb-2 text-success fw-bold">Compiling Forensic Database...</h6>
+                                <p class="text-secondary small px-3">Parsing message schemas, indexing full-text FTS search tables, and compiling analytics. This takes a few seconds...</p>
+                            </div>
+                            
+                            <!-- Hidden file input covering the entire zone -->
+                            <input type="file" @change="handleFileUpload($event.target.files)" accept=".db" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; z-index: 10;" x-show="!uploading && !compiling">
+                        </div>
+                        
+                        <!-- Error message if any -->
+                        <template x-if="uploadError">
+                            <div class="alert alert-danger mt-3 small" role="alert" x-text="uploadError"></div>
+                        </template>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Downloads Panel: download WhatsApp Decrypter Command line tool -->
+            <div class="setup-tab-panel downloads-container" x-show="setupTab === 'downloads'" x-transition>
+                <div class="setup-card text-center py-5">
+                    <div class="mb-4">
+                        <svg viewBox="0 0 24 24" width="64" height="64" fill="#25D366" class="mb-3" style="filter: drop-shadow(0 0 10px rgba(37, 211, 102, 0.4));">
+                            <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-white fw-bold mb-3">WhatsApp Chat Decrypter CLI Tool</h3>
+                    <p class="text-secondary mb-4 mx-auto" style="max-width: 500px; font-size: 15px; line-height: 1.6;">
+                        Need to extract the encryption key from your physical Android phone or decrypt your <code>.crypt14</code> / <code>.crypt15</code> database backups?
+                        Download the command-line decrypter tool to generate a decrypted <code>msgstore.db</code> that you can load directly into this viewer.
+                    </p>
+                    
+                    <div class="d-flex justify-content-center gap-3">
+                        <a href="https://github.com/dK1925402/Whatsapp-Chat-Decrypter-Crypt-14-15-" target="_blank" class="btn btn-success py-2.5 px-4 fw-bold d-inline-flex align-items-center gap-2" style="background-color: #25D366; border-color: #25D366;">
+                            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                                <path d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.603-3.369-1.34-3.369-1.34-.454-1.156-1.11-1.462-1.11-1.462-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.831.092-.646.35-1.086.636-1.336-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.203 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.577.688.479C19.138 20.162 22 16.418 22 12c0-5.523-4.477-10-10-10z"/>
+                            </svg>
+                            Download from GitHub
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- 1. Vertical Navigation Strip -->
+    <nav class="nav-strip" x-show="dbReady">
+        <div class="d-flex flex-column align-items-center">
+            <!-- App Logo/Avatar Mock -->
+            <div class="nav-item mb-4" style="cursor: default; padding: 4px;">
+                <img src="/logo.png" alt="Logo" style="width: 100%; height: 100%; object-fit: contain; border-radius: 4px;">
+            </div>
+            
+            <!-- Chats Tab -->
+            <button class="nav-item" :class="{ 'active': activeView === 'chats' }" @click="activeView = 'chats'; loadChats()" title="Chats">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                </svg>
+            </button>
+            
+            <!-- Calls Tab -->
+            <button class="nav-item" :class="{ 'active': activeView === 'calls' }" @click="activeView = 'calls'; loadCalls()" title="Calls">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                </svg>
+            </button>
+            
+            <!-- Status Tab -->
+            <template x-if="statusTabVisible">
+                <button class="nav-item" :class="{ 'active': activeView === 'status' }" @click="activeView = 'status'" title="Status Updates">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2A10 10 0 0 1 22 12A10 10 0 0 1 12 22A10 10 0 0 1 2 12A10 10 0 0 1 12 2" stroke-dasharray="4 4"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                </button>
+            </template>
+            
+            <!-- Search Tab -->
+            <button class="nav-item" :class="{ 'active': activeView === 'search' }" @click="activeView = 'search'" title="Global Search">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+            </button>
+            
+            <!-- Stats Tab -->
+            <button class="nav-item" :class="{ 'active': activeView === 'stats' }" @click="activeView = 'stats'; loadStats()" title="Analytics Dashboard">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="20" x2="18" y2="10"></line>
+                    <line x1="12" y1="20" x2="12" y2="4"></line>
+                    <line x1="6" y1="20" x2="6" y2="14"></line>
+                </svg>
+            </button>
+        </div>
+        
+        <div class="d-flex flex-column align-items-center">
+            <!-- Upload Database icon -->
+            <button class="nav-item border-0 bg-transparent text-secondary mb-3 d-flex flex-column align-items-center justify-content-center" @click="confirmResetDb()" title="Upload new msgstore.db database" style="height: auto; padding: 6px 4px; border-radius: 8px; gap: 4px;">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="17 8 12 3 7 8"></polyline>
+                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+                <span style="font-size: 8px; font-weight: bold; text-align: center; text-transform: uppercase; letter-spacing: 0.5px; line-height: 1.1;">Upload DB</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- 2. Left Sidebar -->
+    <aside class="left-sidebar" x-show="dbReady">
+        <!-- Chats Sidebar -->
+        <template x-if="activeView === 'chats'">
+            <div class="d-flex flex-column h-100">
+                <div class="sidebar-header">
+                    <h5>Chats</h5>
+                </div>
+                
+                <div class="search-container">
+                    <div class="search-box">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                        <input type="text" placeholder="Search or start new chat" x-model.debounce.300ms="chatSearch">
+                    </div>
+                    
+                    <!-- Filters Strip -->
+                    <div class="d-flex gap-2 mt-2">
+                        <button class="btn btn-sm flex-grow-1" :class="chatType === 'all' ? 'btn-success text-white' : 'btn-dark'" @click="chatType = 'all'">All</button>
+                        <button class="btn btn-sm flex-grow-1" :class="chatType === 'direct' ? 'btn-success text-white' : 'btn-dark'" @click="chatType = 'direct'">Direct</button>
+                        <button class="btn btn-sm flex-grow-1" :class="chatType === 'groups' ? 'btn-success text-white' : 'btn-dark'" @click="chatType = 'groups'">Groups</button>
+                    </div>
+                </div>
+                
+                <!-- Chats List -->
+                <div class="scroll-list" @scroll="if ($el.scrollTop + $el.clientHeight >= $el.scrollHeight - 150) { visibleChatsCount += 150; filterChats(); }">
+                    <template x-for="chat in chats" :key="chat.jid">
+                        <div class="list-item" :class="{ 'active': activeJid === chat.jid }" @click="selectChat(chat.jid)">
+                            <img :src="'/api/avatar/' + chat.jid" class="avatar" alt="Avatar" loading="lazy">
+                            <div class="item-info">
+                                <div class="item-title-row">
+                                    <h6 class="item-title" x-text="chat.name"></h6>
+                                    <span class="item-time" x-text="formatDate(chat.last_message_time)"></span>
+                                </div>
+                                <div class="item-sub-row">
+                                    <p class="item-preview" x-text="chat.last_message_text"></p>
+                                    <template x-if="chat.unread_count > 0">
+                                        <span class="unread-badge" x-text="chat.unread_count"></span>
+                                    </template>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </template>
+
+        <!-- Calls Sidebar -->
+        <template x-if="activeView === 'calls'">
+            <div class="d-flex flex-column h-100">
+                <div class="sidebar-header">
+                    <h5>Calls History</h5>
+                </div>
+                
+                <div class="search-container">
+                    <div class="d-flex flex-wrap gap-2 mb-2">
+                        <button class="btn btn-sm flex-grow-1" :class="callFilter === 'all' ? 'btn-success text-white' : 'btn-dark'" @click="callFilter = 'all'; callSearch = ''; loadCalls()">All</button>
+                        <button class="btn btn-sm flex-grow-1" :class="callFilter === 'most' ? 'btn-success text-white' : 'btn-dark'" @click="callFilter = 'most'; callSearch = ''; loadCalls()">Most Called</button>
+                        <button class="btn btn-sm flex-grow-1" :class="callFilter === 'received' ? 'btn-success text-white' : 'btn-dark'" @click="callFilter = 'received'; callSearch = ''; loadCalls()">Received</button>
+                        <button class="btn btn-sm flex-grow-1" :class="callFilter === 'missed' ? 'btn-success text-white' : 'btn-dark'" @click="callFilter = 'missed'; callSearch = ''; loadCalls()">Missed</button>
+                    </div>
+                    <div class="search-box">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                        <input type="text" placeholder="Search specific contact/number..." x-model="callSearch" @input.debounce.300ms="loadCalls()">
+                    </div>
+                </div>
+                
+                <!-- Calls List -->
+                <div class="scroll-list">
+                    <template x-for="call in calls" :key="call.id">
+                        <div class="list-item" style="cursor: default;">
+                            <img :src="'/api/avatar/' + (call.group_jid ? call.group_jid : call.jid)" class="avatar" alt="Avatar" loading="lazy">
+                            <div class="item-info">
+                                <div class="item-title-row">
+                                    <h6 class="item-title" x-text="getCallContactName(call)"></h6>
+                                </div>
+                                <div class="item-sub-row">
+                                    <template x-if="call.call_count !== undefined">
+                                        <p class="item-preview text-success fw-bold">
+                                            <span x-text="call.call_count + ' calls'"></span>
+                                            <span class="text-secondary fw-normal" x-text="' • ' + formatBytes(call.bytes_transferred) + ' • ' + call.duration + 's total'"></span>
+                                        </p>
+                                    </template>
+                                    <template x-if="call.call_count === undefined">
+                                        <p class="item-preview">
+                                            <!-- Call Status Icon indicator -->
+                                            <span class="call-icon-type" :class="call.call_result === 2 ? 'call-missed' : 'call-answered'">
+                                                <template x-if="call.from_me === 1">
+                                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                                                        <path d="M9 5v2h6.59L4 18.59 5.41 20 17 8.41V15h2V5z"/>
+                                                    </svg>
+                                                </template>
+                                                <template x-if="call.from_me === 0">
+                                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                                                        <path d="M20 5.41L18.59 4 7 15.59V9H5v10h10v-2H9.41z"/>
+                                                    </svg>
+                                                </template>
+                                            </span>
+                                            <span x-text="getCallResultText(call.call_result, call.from_me) + ' • ' + call.duration + 's'"></span>
+                                        </p>
+                                    </template>
+                                    <template x-if="call.call_count !== undefined">
+                                        <span class="item-time" x-text="'Last: ' + formatDate(call.timestamp)"></span>
+                                    </template>
+                                    <template x-if="call.call_count === undefined">
+                                        <span class="item-time" x-text="formatDate(call.timestamp) + ' ' + formatTime(call.timestamp)"></span>
+                                    </template>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </template>
+        
+        <!-- Search Sidebar -->
+        <template x-if="activeView === 'search'">
+            <div class="d-flex flex-column h-100">
+                <div class="sidebar-header">
+                    <h5>Global Search</h5>
+                </div>
+                
+                <div class="search-container">
+                    <div class="search-box">
+                        <input type="text" placeholder="Type query & press enter" x-model="globalSearchQuery" @keyup.enter="performGlobalSearch()">
+                        <button class="btn btn-sm btn-success text-white ms-2" @click="performGlobalSearch()">Go</button>
+                    </div>
+                    
+                    <!-- Advanced Filters -->
+                    <div class="row g-2 mt-2">
+                        <div class="col-6">
+                            <label class="form-label text-secondary small mb-1">Chat Type</label>
+                            <select class="form-select form-select-sm bg-dark text-white border-secondary" x-model="globalSearchType">
+                                <option value="all">All Chats</option>
+                                <option value="direct">Direct Chats</option>
+                                <option value="groups">Group Chats</option>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label text-secondary small mb-1">Message Type</label>
+                            <select class="form-select form-select-sm bg-dark text-white border-secondary" x-model="globalSearchMtype">
+                                <option value="all">All Types</option>
+                                <option value="text">Text Only</option>
+                                <option value="image">Images</option>
+                                <option value="video">Videos</option>
+                                <option value="audio">Audios</option>
+                                <option value="document">Documents</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Results Indicator -->
+                <div class="px-3 py-2 border-bottom border-secondary text-secondary small">
+                    Results: <span x-text="globalSearchResults.length"></span> matches
+                </div>
+                
+                <div class="scroll-list">
+                    <template x-for="res in globalSearchResults" :key="res.id">
+                        <div class="list-item" style="cursor: pointer;" @click="openChatFromSearch(res.chat_jid, res.id)">
+                            <img :src="'/api/avatar/' + res.chat_jid" class="avatar" alt="Avatar" loading="lazy">
+                            <div class="item-info">
+                                <div class="item-title-row">
+                                    <h6 class="item-title text-success" x-text="res.chat_name"></h6>
+                                    <span class="item-time" x-text="formatDate(res.timestamp)"></span>
+                                </div>
+                                <div class="item-sub-row mt-1">
+                                    <div class="search-result-snippet text-white small" x-html="res.highlighted_text"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </template>
+        <!-- Status Sidebar -->
+        <template x-if="activeView === 'status'">
+            <div class="d-flex flex-column h-100">
+                <div class="sidebar-header">
+                    <h5>Status Updates</h5>
+                </div>
+                
+                <div class="scroll-list">
+                    <template x-for="statusGroup in statuses" :key="statusGroup.sender_jid">
+                        <div class="list-item" :class="{ 'active': activeStatusJid === statusGroup.sender_jid }" @click="selectStatus(statusGroup)">
+                            <img :src="'/api/avatar/' + (statusGroup.sender_jid === 'me' ? 'owner' : statusGroup.sender_jid)" class="avatar" alt="Avatar" loading="lazy">
+                            <div class="item-info">
+                                <div class="item-title-row">
+                                    <h6 class="item-title" x-text="statusGroup.sender_name"></h6>
+                                </div>
+                                <div class="item-sub-row">
+                                    <p class="item-preview" x-text="statusGroup.updates.length + ' status update' + (statusGroup.updates.length > 1 ? 's' : '')"></p>
+                                    <span class="item-time" x-text="formatDate(statusGroup.last_status_time) + ' ' + formatTime(statusGroup.last_status_time)"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </template>
+    </aside>
+
+    <!-- 3. Center Panel -->
+    <main class="center-panel" x-show="dbReady">
+        
+        <!-- Chats view panel -->
+        <template x-if="activeView === 'chats'">
+            <div class="h-100 d-flex flex-column">
+                
+                <!-- Chat Window Empty State -->
+                <template x-if="!activeJid">
+                    <div class="empty-state">
+                        <img src="/logo.png" class="avatar mb-4" style="width: 80px; height: 80px; object-fit: contain; border-radius: 8px;" alt="Logo">
+                        <h2>WhatsApp Archive Viewer</h2>
+                        <p>Offline viewer for WhatsApp chat backups. Select a chat from the sidebar to view the conversation history, shared links, media, and attachments.</p>
+                        <div class="mt-4 text-secondary small">
+                            <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" class="me-1">
+                                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+                            </svg>
+                            End-to-End Encrypted Offline database
+                        </div>
+                    </div>
+                </template>
+                
+                <!-- Active Chat details view -->
+                <template x-if="activeJid">
+                    <div class="h-100 d-flex flex-column">
+                        <!-- Chat Header -->
+                        <header class="chat-header">
+                            <div class="chat-header-info" @click="toggleRightSidebar()">
+                                <img :src="'/api/avatar/' + activeJid" class="avatar" alt="Avatar" loading="lazy">
+                                <div class="min-width-0">
+                                    <h6 class="chat-header-name" x-text="activeChat ? activeChat.name : ''"></h6>
+                                    <span class="chat-header-status" x-text="activeChat && activeChat.chat_type === 'group' ? activeChat.participant_count + ' participants' : 'Contact Profile Info'"></span>
+                                </div>
+                            </div>
+                            <div class="chat-header-actions d-flex align-items-center">
+                                <button class="btn btn-sm btn-outline-success me-3 d-flex align-items-center gap-1 border-success text-success bg-transparent" @click="startAiAnalysis()" title="AI Forensic Analysis">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                                        <path d="M12 2L10.26 6.74L5.5 8.5L10.26 10.26L12 15L13.74 10.26L18.5 8.5L13.74 6.74L12 2ZM6.5 14L5.75 16L3.75 16.75L5.75 17.5L6.5 19.5L7.25 17.5L9.25 16.75L7.25 16L6.5 14ZM19 14L18.25 16L16.25 16.75L18.25 17.5L19 19.5L19.75 17.5L21.75 16.75L19.75 16L19 14Z"/>
+                                    </svg>
+                                    <span>AI Analysis</span>
+                                </button>
+                                <button class="chat-action-btn" @click="toggleRightSidebar()" title="Toggle Info sidebar">
+                                    <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </header>
+                        
+                        <!-- Chat Messages List -->
+                        <div class="chat-messages-container" id="chat-messages">
+                            <template x-if="loadingMessages && messages.length === 0">
+                                <div class="text-center py-4 text-secondary">
+                                    <div class="spinner-border spinner-border-sm text-success" role="status"></div>
+                                    <span class="ms-2">Loading messages...</span>
+                                </div>
+                            </template>
+                            
+                            <template x-for="(msg, index) in messages" :key="msg.id">
+                                <div class="d-flex flex-column align-items-stretch w-100">
+                                    
+                                    <!-- Day Divider -->
+                                    <template x-if="shouldShowDayDivider(index)">
+                                        <div class="day-divider" x-text="getDayDividerText(msg.timestamp)"></div>
+                                    </template>
+                                    
+                                    <!-- Message Bubble Row -->
+                                    <div class="message-bubble-row" :class="msg.from_me === 1 ? 'sent' : 'received'">
+                                        <!-- Normal Message Bubble -->
+                                        <div class="bubble" :class="msg.from_me === 1 ? 'sent' : 'received'" :id="'msg-' + msg.id">
+                                            <!-- Group Member Sender Name -->
+                                            <template x-if="activeChat && activeChat.chat_type === 'group' && msg.from_me === 0">
+                                                <span class="bubble-sender" x-text="getSenderName(msg)"></span>
+                                            </template>
+                                            
+                                            <!-- Forwarded tag -->
+                                            <template x-if="msg.is_forwarded === 1">
+                                                <div class="forwarded-indicator">
+                                                    <svg viewBox="0 0 24 24" fill="currentColor">
+                                                        <path d="M10 9V5l7 7-7 7v-4.1c-5 0-8.5 1.6-11 5.1 1-5 4-10 11-11z"/>
+                                                    </svg>
+                                                    Forwarded
+                                                </div>
+                                            </template>
+                                            
+                                            <!-- Reply quote block -->
+                                            <template x-if="msg.reply_to_message_id">
+                                                <div class="bubble-reply" @click="const el = document.getElementById('msg-' + msg.reply_to_message_id); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });">
+                                                    <div class="bubble-reply-sender" x-text="getParentSenderName(msg)"></div>
+                                                    <div class="bubble-reply-text" x-text="msg.parent_text_data ? msg.parent_text_data : 'Attachment preview'"></div>
+                                                </div>
+                                            </template>
+                                            
+                                            <!-- Media display -->
+                                            <!-- 1. Image -->
+                                            <template x-if="msg.message_type === 'image'">
+                                                <div class="bubble-media-preview" @click="openMediaModal('image', '/api/media/thumbnail/message/' + msg.id, msg.media_name)">
+                                                    <img :src="'/api/media/thumbnail/message/' + msg.id" class="bubble-media-img" alt="Thumbnail">
+                                                </div>
+                                            </template>
+                                            
+                                            <!-- 2. Video -->
+                                            <template x-if="msg.message_type === 'video'">
+                                                <div class="bubble-media-preview" @click="openMediaModal('video', '/api/media/thumbnail/message/' + msg.id, msg.media_name)">
+                                                    <img :src="'/api/media/thumbnail/message/' + msg.id" class="bubble-media-img" alt="Thumbnail">
+                                                    <div class="bubble-media-video-icon">
+                                                        <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+                                                            <path d="M8 5v14l11-7z"/>
+                                                        </svg>
+                                                    </div>
+                                                </div>
+                                            </template>
+                                            
+                                            <!-- 3. Audio / Voice note -->
+                                            <template x-if="msg.message_type === 'audio'">
+                                                <div class="audio-player py-2">
+                                                    <div class="d-flex align-items-center gap-2 bg-dark rounded p-2 border border-secondary" style="max-width: 280px;">
+                                                        <svg viewBox="0 0 24 24" width="24" height="24" fill="var(--wa-text-green)">
+                                                            <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+                                                        </svg>
+                                                        <span class="small text-secondary" x-text="msg.media_name ? msg.media_name : 'Voice Note'"></span>
+                                                    </div>
+                                                </div>
+                                            </template>
+                                            
+                                            <!-- 4. Document / PDF -->
+                                            <template x-if="msg.message_type === 'document'">
+                                                <div class="document-card">
+                                                    <span class="document-icon">
+                                                        <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+                                                            <path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/>
+                                                        </svg>
+                                                    </span>
+                                                    <div class="document-info">
+                                                        <p class="document-name" x-text="msg.media_name"></p>
+                                                        <span class="document-meta" x-text="formatBytes(msg.media_size) + ' • ' + msg.mime_type"></span>
+                                                    </div>
+                                                </div>
+                                            </template>
+                                            
+                                            <!-- 5. Sticker -->
+                                            <template x-if="msg.message_type === 'sticker'">
+                                                <div class="sticker-container" :class="msg.from_me === 1 ? 'sent' : ''">
+                                                    <img :src="'/api/media/thumbnail/message/' + msg.id" class="sticker-img" alt="Sticker">
+                                                </div>
+                                            </template>
+                                            
+                                            <!-- 6. Location -->
+                                            <template x-if="msg.message_type === 'location'">
+                                                <div class="location-card" @click="window.open('https://maps.google.com/?q=' + msg.latitude + ',' + msg.longitude, '_blank')">
+                                                    <div class="location-map-mock">
+                                                        <svg viewBox="0 0 24 24" width="32" height="32" fill="#e74c3c">
+                                                            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+                                                        </svg>
+                                                        <div class="position-absolute bottom-0 w-100 bg-dark bg-opacity-75 text-center text-white small py-1">View Location</div>
+                                                    </div>
+                                                    <div class="location-info">
+                                                        <span class="fw-bold" x-text="msg.place_name ? msg.place_name : 'Shared Location'"></span>
+                                                        <p class="text-secondary small m-0" x-text="msg.place_address ? msg.place_address : msg.latitude + ', ' + msg.longitude"></p>
+                                                    </div>
+                                                </div>
+                                            </template>
+                                            
+                                            <!-- 7. Poll -->
+                                            <template x-if="msg.message_type === 'poll'">
+                                                <div class="poll-container">
+                                                    <div class="poll-question" x-text="msg.text_data"></div>
+                                                    <!-- Mocking options if any -->
+                                                    <div class="poll-option">Option A <span>(5 votes)</span></div>
+                                                    <div class="poll-option">Option B <span>(3 votes)</span></div>
+                                                </div>
+                                            </template>
+                                            
+                                            <!-- Message Text data (Text & Fallback) -->
+                                            <template x-if="msg.message_type !== 'poll' && msg.text_data">
+                                                <span class="bubble-text" x-text="msg.text_data"></span>
+                                            </template>
+                                            
+                                            <!-- Time row -->
+                                            <div class="bubble-time-row">
+                                                <span class="bubble-time" x-text="formatTime(msg.timestamp)"></span>
+                                                <template x-if="msg.from_me === 1">
+                                                    <!-- Blue Double Tick svg -->
+                                                    <span class="bubble-status">
+                                                        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                                                            <path d="M0.293,12.707a1,1,0,0,1,0-1.414l5-5a1,1,0,1,1,1.414,1.414L2.414,12l4.293,4.293a1,1,0,0,1-1.414,1.414l-5-5ZM23.707,7.293l-11,11a1,1,0,0,1-1.414,0l-5-5a1,1,0,1,1,1.414-1.414L12,16.586,22.293,6.293a1,1,0,0,1,1.414,1.414Z"/>
+                                                        </svg>
+                                                    </span>
+                                                </template>
+                                            </div>
+                                            
+                                            <!-- Reactions display overlay -->
+                                            <template x-if="msg.reactions && msg.reactions.length > 0">
+                                                <div class="bubble-reactions" :title="msg.reactions.map(r => r.sender_name + ': ' + r.reaction).join('\n')">
+                                                    <template x-for="r in msg.reactions.slice(0, 3)">
+                                                        <span class="me-1" x-text="r.reaction"></span>
+                                                    </template>
+                                                    <template x-if="msg.reactions.length > 3">
+                                                        <span class="text-secondary small" x-text="'+' + (msg.reactions.length - 3)"></span>
+                                                    </template>
+                                                </div>
+                                            </template>
+                                        </div>
+                                    </div>
+                                    
+                                </div>
+                            </template>
+                        </div>
+                        
+                        <!-- Chat Input bar footer -->
+                        <footer class="chat-footer">
+                            <button class="input-icon-btn">
+                                <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+                                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H7c0-2.76 2.24-5 5-5s5 2.24 5 5c0 1.04-.42 1.99-1.07 2.75z"/>
+                                    </svg>
+                            </button>
+                            <button class="input-icon-btn">
+                                <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+                                    <path d="M16.5 6v11.5c0 2.21-1.79 4-4 4s-4-1.79-4-4V5c0-2.76 2.24-5 5-5s5 2.24 5 5v10.5c0 1.38-1.12 2.5-2.5 2.5s-2.5-1.12-2.5-2.5V6H10v9.5c0 2.48 2.02 4.5 4.5 4.5s4.5-2.02 4.5-4.5V5c0-3.86-3.14-7-7-7S5 1.14 5 5v12.5c0 3.59 2.91 6.5 6.5 6.5s6.5-2.91 6.5-6.5V6h-1.5z"/>
+                                </svg>
+                            </button>
+                            <div class="mock-input-bar">Write-in replies disabled (Read-only Database Archive mode)</div>
+                            <button class="input-icon-btn">
+                                <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+                                    <path d="M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/>
+                                </svg>
+                            </button>
+                        </footer>
+                    </div>
+                </template>
+                
+            </div>
+        </template>
+        
+        <!-- Statistics Dashboard Panel -->
+        <template x-if="activeView === 'stats'">
+            <div class="dashboard-panel">
+                <h4 class="mb-4 text-success border-bottom border-secondary pb-2">WhatsApp Insights & Statistics</h4>
+                
+                <!-- 1. Stats Counter Cards -->
+                <div class="row g-3 mb-4">
+                    <div class="col-md-2.4 col-sm-4 col-6">
+                        <div class="stats-card">
+                            <div class="stats-card-number" x-text="stats ? stats.total_messages.toLocaleString() : '...'"></div>
+                            <div class="stats-card-label">Total Messages</div>
+                        </div>
+                    </div>
+                    <div class="col-md-2.4 col-sm-4 col-6">
+                        <div class="stats-card">
+                            <div class="stats-card-number" x-text="stats ? stats.total_chats.toLocaleString() : '...'"></div>
+                            <div class="stats-card-label">Total Chats</div>
+                        </div>
+                    </div>
+                    <div class="col-md-2.4 col-sm-4 col-6">
+                        <div class="stats-card">
+                            <div class="stats-card-number" x-text="stats ? stats.total_groups.toLocaleString() : '...'"></div>
+                            <div class="stats-card-label">Total Groups</div>
+                        </div>
+                    </div>
+                    <div class="col-md-2.4 col-sm-4 col-6">
+                        <div class="stats-card">
+                            <div class="stats-card-number" x-text="stats ? stats.total_contacts.toLocaleString() : '...'"></div>
+                            <div class="stats-card-label">Contacts</div>
+                        </div>
+                    </div>
+                    <div class="col-md-2.4 col-sm-4 col-6">
+                        <div class="stats-card">
+                            <div class="stats-card-number" x-text="stats ? stats.total_calls.toLocaleString() : '...'"></div>
+                            <div class="stats-card-label">Total Calls</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 2. Charts Section -->
+                <div class="row g-4 mb-4">
+                    <div class="col-md-8">
+                        <div class="chart-card">
+                            <div class="chart-card-title">Message Volume Timeline (Last 30 Days)</div>
+                            <div style="height: 280px; position: relative;">
+                                <canvas id="timelineChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="chart-card">
+                            <div class="chart-card-title">Activity Per Month</div>
+                            <div style="height: 280px; position: relative;">
+                                <canvas id="monthsChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 3. Top active entities -->
+                <div class="row g-4 mb-4">
+                    <div class="col-md-6">
+                        <div class="chart-card">
+                            <div class="chart-card-title">Most Active Personal Contacts</div>
+                            <div style="height: 250px; position: relative;">
+                                <canvas id="contactsChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="chart-card">
+                            <div class="chart-card-title">Most Active Group Chats</div>
+                            <div style="height: 250px; position: relative;">
+                                <canvas id="groupsChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. Heatmap Contribution Graph -->
+                <div class="chart-card mb-4">
+                    <div class="chart-card-title">Weekly Activity Heatmap (Days vs Hours)</div>
+                    <div class="heatmap-grid">
+                        <div class="heatmap-label"></div>
+                        <!-- Hours Labels 0 to 23 -->
+                        <template x-for="h in hours">
+                            <div class="text-center small text-secondary" style="font-size: 9px;" x-text="h"></div>
+                        </template>
+                        
+                        <!-- Row loop for days: 0=Sun, 1=Mon... -->
+                        <template x-for="d in ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']">
+                            <template x-for="(dayName, idx) in [d]">
+                                <div class="heatmap-label" x-text="dayName"></div>
+                            </template>
+                        </template>
+                        
+                        <!-- Actually populate grid cells via absolute positioning or Alpine mapping -->
+                        <!-- Instead of nesting template loops, let's write cells explicitly or map them dynamically in JS -->
+                        <!-- A cleaner layout using flex/grid container where cells are rendered sequentially -->
+                    </div>
+                    <!-- Heatmap Grid populated in script -->
+                    <div id="heatmap-container" class="mt-2">
+                        <div class="d-flex flex-column gap-1">
+                            <template x-for="(dayName, dIdx) in ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']">
+                                <div class="d-flex align-items-center gap-1">
+                                    <div class="small text-secondary" style="width: 70px; font-size: 11px;" x-text="dayName"></div>
+                                    <div class="d-flex gap-1 flex-grow-1">
+                                        <template x-for="h in hours">
+                                            <div class="heatmap-cell flex-grow-1" 
+                                                 :class="getHeatmapLevel(dIdx, h)"
+                                                 :title="dayName + ' ' + h + ':00 - ' + getHeatmapCount(dIdx, h) + ' messages'">
+                                            </div>
+                                        </template>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+                        
+                        <!-- Legend -->
+                        <div class="d-flex justify-content-end align-items-center gap-1 mt-3 small text-secondary">
+                            <span>Less</span>
+                            <div class="heatmap-cell" style="width: 14px; height: 14px; background-color: rgba(255, 255, 255, 0.03);"></div>
+                            <div class="heatmap-cell heatmap-lvl-1" style="width: 14px; height: 14px;"></div>
+                            <div class="heatmap-cell heatmap-lvl-2" style="width: 14px; height: 14px;"></div>
+                            <div class="heatmap-cell heatmap-lvl-3" style="width: 14px; height: 14px;"></div>
+                            <div class="heatmap-cell heatmap-lvl-4" style="width: 14px; height: 14px;"></div>
+                            <span>More</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 5. URLs and Files list -->
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="chart-card">
+                            <div class="chart-card-title">Top 10 Most Shared Links</div>
+                            <div class="table-responsive">
+                                <table class="table table-dark table-striped table-hover small">
+                                    <thead>
+                                        <tr>
+                                            <th>URL Link</th>
+                                            <th class="text-end">Shared Count</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <template x-for="link in (stats ? stats.top_urls : [])">
+                                            <tr>
+                                                <td class="text-truncate" style="max-width: 300px;">
+                                                    <a :href="link.url" target="_blank" class="text-success text-decoration-none" x-text="link.url"></a>
+                                                </td>
+                                                <td class="text-end fw-bold" x-text="link.count"></td>
+                                            </tr>
+                                        </template>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="chart-card">
+                            <div class="chart-card-title">Top 10 Most Shared Files</div>
+                            <div class="table-responsive">
+                                <table class="table table-dark table-striped table-hover small">
+                                    <thead>
+                                        <tr>
+                                            <th>File name</th>
+                                            <th class="text-end">Count</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <template x-for="f in (stats ? stats.top_files : [])">
+                                            <tr>
+                                                <td class="text-truncate" style="max-width: 300px;" x-text="f.filename"></td>
+                                                <td class="text-end fw-bold" x-text="f.count"></td>
+                                            </tr>
+                                        </template>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </template>
+
+        <!-- Status View Panel -->
+        <template x-if="activeView === 'status'">
+            <div class="h-100 d-flex flex-column">
+                <!-- Status Empty State -->
+                <template x-if="!activeStatusJid">
+                    <div class="empty-state">
+                        <svg viewBox="0 0 24 24" width="80" height="80" fill="var(--wa-text-green)" class="mb-4">
+                            <path d="M12 2A10 10 0 0 1 22 12A10 10 0 0 1 12 22A10 10 0 0 1 2 12A10 10 0 0 1 12 2" stroke-dasharray="4 4" stroke-width="2" stroke="currentColor"></path>
+                            <circle cx="12" cy="12" r="3" fill="currentColor"></circle>
+                        </svg>
+                        <h2>Status Updates Explorer</h2>
+                        <p>Select a contact from the sidebar to view their active status updates, media attachments, and captions.</p>
+                    </div>
+                </template>
+                
+                <!-- Status Detail View -->
+                <template x-if="activeStatusJid">
+                    <div class="h-100 d-flex flex-column">
+                        <header class="chat-header">
+                            <div class="chat-header-info">
+                                <img :src="'/api/avatar/' + (activeStatusJid === 'me' ? 'owner' : activeStatusJid)" class="avatar" alt="Avatar" loading="lazy">
+                                <div class="min-width-0">
+                                    <h6 class="chat-header-name" x-text="activeStatusGroup ? activeStatusGroup.sender_name : ''"></h6>
+                                    <span class="chat-header-status" x-text="activeStatusGroup ? activeStatusGroup.updates.length + ' update(s)' : ''"></span>
+                                </div>
+                            </div>
+                        </header>
+                        
+                        <div class="chat-messages-container p-4" style="background-color: var(--wa-bg-chat); overflow-y: auto;">
+                            <div class="d-flex flex-column gap-4 max-width-800 mx-auto w-100">
+                                <template x-for="update in (activeStatusGroup ? activeStatusGroup.updates : [])" :key="update.id">
+                                    <div class="status-card bg-dark p-3 rounded border border-secondary shadow-sm">
+                                        <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom border-secondary">
+                                            <span class="small text-success fw-bold" x-text="formatDate(update.timestamp) + ' ' + formatTime(update.timestamp)"></span>
+                                            <span class="badge bg-success bg-opacity-25 text-success text-uppercase small" style="font-size: 10px;" x-text="update.message_type"></span>
+                                        </div>
+                                        
+                                        <!-- Text Status -->
+                                        <template x-if="update.message_type === 'text'">
+                                            <div class="status-text-content py-4 px-4 rounded text-center text-white font-monospace" style="background-color: #075e54; font-size: 16px; min-height: 120px; display: flex; align-items: center; justify-content: center; word-break: break-word;">
+                                                <p class="m-0" x-text="update.text_data"></p>
+                                            </div>
+                                        </template>
+                                        
+                                        <!-- Image Status -->
+                                        <template x-if="update.message_type === 'image'">
+                                            <div class="d-flex flex-column align-items-center gap-2">
+                                                <div class="status-media-preview rounded overflow-hidden border border-secondary" style="max-height: 350px; cursor: pointer;" @click="openMediaModal('image', '/api/media/thumbnail/message/' + update.id, update.media_name)">
+                                                     <img :src="'/api/media/thumbnail/message/' + update.id" style="max-height: 350px; max-width: 100%; object-fit: contain;" alt="Status Image">
+                                                </div>
+                                                <template x-if="update.text_data">
+                                                    <p class="mt-2 text-white small text-center" x-text="update.text_data"></p>
+                                                </template>
+                                            </div>
+                                        </template>
+                                        
+                                        <!-- Video Status -->
+                                        <template x-if="update.message_type === 'video'">
+                                            <div class="d-flex flex-column align-items-center gap-2">
+                                                <div class="status-media-preview position-relative rounded overflow-hidden border border-secondary" style="max-height: 350px; cursor: pointer;" @click="openMediaModal('video', '/api/media/thumbnail/message/' + update.id, update.media_name)">
+                                                     <img :src="'/api/media/thumbnail/message/' + update.id" style="max-height: 350px; max-width: 100%; object-fit: contain;" alt="Status Video">
+                                                     <div class="position-absolute top-50 start-50 translate-middle bg-dark bg-opacity-75 rounded-circle p-3 d-flex align-items-center justify-content-center text-success">
+                                                         <svg viewBox="0 0 24 24" width="32" height="32" fill="currentColor">
+                                                             <path d="M8 5v14l11-7z"/>
+                                                         </svg>
+                                                     </div>
+                                                </div>
+                                                <template x-if="update.text_data">
+                                                    <p class="mt-2 text-white small text-center" x-text="update.text_data"></p>
+                                                </template>
+                                            </div>
+                                        </template>
+                                        
+                                        <!-- Other types -->
+                                        <template x-if="update.message_type !== 'text' && update.message_type !== 'image' && update.message_type !== 'video'">
+                                            <div>
+                                                <div class="d-flex align-items-center gap-2 bg-dark rounded p-3 border border-secondary">
+                                                    <svg viewBox="0 0 24 24" width="24" height="24" fill="var(--wa-text-green)">
+                                                        <path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/>
+                                                    </svg>
+                                                    <div>
+                                                        <p class="m-0 text-white small font-bold" x-text="update.media_name || 'Attachment'"></p>
+                                                        <span class="small text-secondary" x-text="update.mime_type || ''"></span>
+                                                    </div>
+                                                </div>
+                                                <template x-if="update.text_data">
+                                                    <p class="mt-2 text-white small" x-text="update.text_data"></p>
+                                                </template>
+                                            </div>
+                                        </template>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </template>
+    </main>
+
+    <!-- 4. Right Sidebar (Chat details info/media tab) -->
+    <aside class="right-sidebar" x-show="dbReady && rightSidebarOpen && activeView === 'chats'" x-transition>
+        <header class="right-sidebar-header">
+            <button class="btn btn-sm btn-dark me-3" @click="toggleRightSidebar()">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                    <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+                </svg>
+            </button>
+            <h6 class="m-0">Contact/Group Info</h6>
+        </header>
+        
+        <div class="right-sidebar-scroll">
+            <template x-if="rightSidebarOpen && activeChat">
+                <div>
+                    <!-- Center Profile details -->
+                    <div class="profile-card-center">
+                        <img :src="'/api/avatar/' + activeJid" class="avatar-large" alt="Avatar" loading="lazy">
+                        <h5 x-text="activeChat.name"></h5>
+                        <p x-text="activeChat.chat_type === 'group' ? 'Group Chat' : 'Direct Conversation'"></p>
+                    </div>
+                    
+                    <!-- Direct Contact Details -->
+                    <template x-if="activeChat.chat_type === 'direct' && activeChat.contact_info">
+                        <div>
+                            <div class="info-section">
+                                <div class="info-section-title">Phone Number</div>
+                                <div class="info-section-value" x-text="activeChat.contact_info.phone ? activeChat.contact_info.phone : 'Not available'"></div>
+                            </div>
+                            <div class="info-section">
+                                <div class="info-section-title">Email</div>
+                                <div class="info-section-value" x-text="activeChat.contact_info.email ? activeChat.contact_info.email : 'Not available'"></div>
+                            </div>
+                            <div class="info-section">
+                                <div class="info-section-title">Organization</div>
+                                <div class="info-section-value" x-text="activeChat.contact_info.organization ? activeChat.contact_info.organization : 'Not available'"></div>
+                            </div>
+                            <div class="info-section">
+                                <div class="info-section-title">VCard Note</div>
+                                <div class="info-section-value" x-text="activeChat.contact_info.notes ? activeChat.contact_info.notes : 'No notes'"></div>
+                            </div>
+                        </div>
+                    </template>
+                    
+                    <!-- Group Participant List details -->
+                    <template x-if="activeChat.chat_type === 'group'">
+                        <div class="info-section">
+                            <div class="info-section-title" x-text="'Group Members (' + activeChat.participant_count + ')'"></div>
+                            <div class="mt-2" style="max-height: 250px; overflow-y: auto;">
+                                <template x-for="p in activeChat.participants" :key="p.jid">
+                                    <div class="d-flex align-items-center py-2 border-bottom border-dark">
+                                        <!-- Static SVG Avatar to prevent server query storms in large groups -->
+                                        <div class="avatar me-2 d-flex align-items-center justify-content-center bg-secondary text-white-50" style="width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;">
+                                            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                                                <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                                            </svg>
+                                        </div>
+                                        <div class="flex-grow-1 min-width-0">
+                                            <div class="text-white small text-truncate" x-text="p.name"></div>
+                                        </div>
+                                        <template x-if="p.role === 'admin'">
+                                            <span class="badge bg-success bg-opacity-25 text-success small" style="font-size: 10px;">Admin</span>
+                                        </template>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                    </template>
+                    
+                    <!-- Shared Media Gallery panel -->
+                    <div class="info-section mt-4">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div class="info-section-title mb-0">Shared Media</div>
+                            <select class="form-select form-select-sm bg-dark text-white border-secondary p-1 small" style="width: auto;" x-model="sharedMediaType" @change="loadSharedMedia()">
+                                <option value="all">All</option>
+                                <option value="image">Photos</option>
+                                <option value="video">Videos</option>
+                            </select>
+                        </div>
+                        
+                        <div class="shared-media-grid">
+                            <template x-for="m in sharedMedia.slice(0, 9)" :key="m.id">
+                                <div class="shared-media-item" @click="openMediaModal(m.message_type, '/api/media/thumbnail/message/' + m.id, m.media_name)">
+                                    <img :src="'/api/media/thumbnail/message/' + m.id" alt="Media item">
+                                </div>
+                            </template>
+                        </div>
+                        <template x-if="sharedMedia.length === 0">
+                            <div class="text-secondary small py-2">No media shared in this chat</div>
+                        </template>
+                    </div>
+                </div>
+            </template>
+        </div>
+    </aside>
+
+    <!-- 4.5 AI Forensic Analysis Sidebar -->
+    <aside class="right-sidebar" 
+           x-show="dbReady && aiSidebarOpen && activeView === 'chats'" 
+           x-transition 
+           :style="{ width: aiSidebarWidth === 'normal' ? '400px' : (aiSidebarWidth === 'wide' ? '550px' : '700px') }"
+           style="display: none; width: 400px; border-left: 1px solid var(--wa-border-color);">
+        <header class="right-sidebar-header d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="var(--wa-text-green)" class="me-2">
+                    <path d="M12 2L10.26 6.74L5.5 8.5L10.26 10.26L12 15L13.74 10.26L18.5 8.5L13.74 6.74L12 2ZM6.5 14L5.75 16L3.75 16.75L5.75 17.5L6.5 19.5L7.25 17.5L9.25 16.75L7.25 16L6.5 14ZM19 14L18.25 16L16.25 16.75L18.25 17.5L19 19.5L19.75 17.5L21.75 16.75L19.75 16L19 14Z"/>
+                </svg>
+                <h6 class="m-0 fw-bold text-success">AI Forensic Report</h6>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <!-- Sizing Controls -->
+                <button class="btn btn-sm btn-outline-success py-0 px-2 text-white border-secondary" @click="cycleAiSidebarWidth()" title="Cycle Width" style="font-size: 11px;">
+                    <span x-text="aiSidebarWidth === 'normal' ? 'Normal' : (aiSidebarWidth === 'wide' ? 'Wide' : 'Full')"></span>
+                </button>
+                <button class="btn btn-sm btn-outline-success py-0 px-2 text-white border-secondary" @click="cycleAiFontSize()" title="Cycle Font Size" style="font-size: 11px;">
+                    <span x-text="aiFontSize === 'small' ? 'A-' : (aiFontSize === 'medium' ? 'A' : 'A+')"></span>
+                </button>
+                <button class="btn btn-sm btn-dark ms-2" @click="aiSidebarOpen = false">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                        <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+                    </svg>
+                </button>
+            </div>
+        </header>
+        
+        <div class="right-sidebar-scroll p-3" :style="{ fontSize: aiFontSize === 'small' ? '12px' : (aiFontSize === 'medium' ? '14px' : '16px') }">
+            <!-- Loading state -->
+            <div x-show="aiAnalyzing" class="text-center py-5">
+                <div class="spinner-grow text-success mb-3" style="width: 3rem; height: 3rem;" role="status"></div>
+                <h6 class="text-success fw-bold">AI is Analyzing Chat...</h6>
+                <p class="text-secondary small px-3">Running threat detection, entity extraction, and risk assessment on all messages...</p>
+            </div>
+            
+            <!-- Result report state -->
+            <div x-show="!aiAnalyzing && aiReport">
+                <!-- Risk Gauge -->
+                <div class="d-flex align-items-center justify-content-between p-3 rounded mb-3 border" 
+                     :class="aiReport && aiReport.risk_score >= 70 ? 'bg-danger-subtle border-danger text-danger' : (aiReport && aiReport.risk_score >= 40 ? 'bg-warning-subtle border-warning text-warning' : 'bg-success-subtle border-success text-success')">
+                    <div>
+                        <div class="small uppercase fw-bold" style="font-size: 11px;">Threat Level</div>
+                        <h4 class="m-0 fw-bold" x-text="aiReport ? aiReport.risk_score + ' / 100' : '0/100'"></h4>
+                    </div>
+                    <span class="badge p-2 uppercase fw-bold" 
+                          :class="aiReport && aiReport.risk_score >= 70 ? 'bg-danger text-white' : (aiReport && aiReport.risk_score >= 40 ? 'bg-warning text-dark' : 'bg-success text-white')"
+                          x-text="aiReport && aiReport.risk_score >= 70 ? 'High Risk' : (aiReport && aiReport.risk_score >= 40 ? 'Medium Risk' : 'Low Risk')">
+                    </span>
+                </div>
+                
+                <!-- Risk Reasoning -->
+                <div class="mb-3">
+                    <div class="info-section-title">Risk Assessment</div>
+                    <p class="small text-white" x-text="aiReport ? aiReport.risk_reasoning : ''"></p>
+                </div>
+                
+                <hr class="border-secondary">
+                
+                <!-- Executive Summary -->
+                <div class="mb-3">
+                    <div class="info-section-title">Case Summary</div>
+                    <p class="small text-white" x-text="aiReport ? aiReport.executive_summary : ''"></p>
+                </div>
+                
+                <hr class="border-secondary">
+
+                <!-- Suspicious Patterns -->
+                <div class="mb-3">
+                    <div class="info-section-title">Suspicious Indicators</div>
+                    <template x-if="aiReport && aiReport.suspicious_patterns && aiReport.suspicious_patterns.length > 0">
+                        <div class="d-flex flex-column gap-2">
+                            <template x-for="p in aiReport.suspicious_patterns">
+                                <div class="bg-dark p-2 rounded border border-secondary">
+                                    <div class="fw-bold text-warning small" x-text="p.type"></div>
+                                    <div class="small text-white mt-1" x-text="p.description"></div>
+                                    <template x-if="p.evidence">
+                                        <div class="text-secondary small mt-1 border-start border-warning ps-2 italic" style="font-style: italic;" x-text="'Evidence: ' + p.evidence"></div>
+                                    </template>
+                                </div>
+                            </template>
+                        </div>
+                    </template>
+                    <template x-if="!aiReport || !aiReport.suspicious_patterns || aiReport.suspicious_patterns.length === 0">
+                        <div class="text-secondary small">No suspicious activity patterns flagged.</div>
+                    </template>
+                </div>
+
+                <hr class="border-secondary">
+
+                <!-- Extracted Entities -->
+                <div class="mb-3" x-if="aiReport && aiReport.extracted_entities">
+                    <div class="info-section-title">Extracted Forensic Entities</div>
+                    <div class="d-flex flex-column gap-2 small">
+                        <!-- UPI IDs -->
+                        <template x-if="aiReport.extracted_entities.upi_ids && aiReport.extracted_entities.upi_ids.length > 0">
+                            <div>
+                                <span class="text-success fw-bold">UPI IDs:</span>
+                                <div class="text-white bg-dark p-1 rounded" x-text="aiReport.extracted_entities.upi_ids.join(', ')"></div>
+                            </div>
+                        </template>
+                        <!-- Account Numbers -->
+                        <template x-if="aiReport.extracted_entities.account_numbers && aiReport.extracted_entities.account_numbers.length > 0">
+                            <div>
+                                <span class="text-success fw-bold">Bank Accounts:</span>
+                                <div class="text-white bg-dark p-1 rounded" x-text="aiReport.extracted_entities.account_numbers.join(', ')"></div>
+                            </div>
+                        </template>
+                        <!-- Phone Numbers -->
+                        <template x-if="aiReport.extracted_entities.phone_numbers && aiReport.extracted_entities.phone_numbers.length > 0">
+                            <div>
+                                <span class="text-success fw-bold">Phone Numbers:</span>
+                                <div class="text-white bg-dark p-1 rounded" x-text="aiReport.extracted_entities.phone_numbers.join(', ')"></div>
+                            </div>
+                        </template>
+                        <!-- Emails -->
+                        <template x-if="aiReport.extracted_entities.emails && aiReport.extracted_entities.emails.length > 0">
+                            <div>
+                                <span class="text-success fw-bold">Emails:</span>
+                                <div class="text-white bg-dark p-1 rounded" x-text="aiReport.extracted_entities.emails.join(', ')"></div>
+                            </div>
+                        </template>
+                        <!-- Monetary Amounts -->
+                        <template x-if="aiReport.extracted_entities.monetary_amounts && aiReport.extracted_entities.monetary_amounts.length > 0">
+                            <div>
+                                <span class="text-success fw-bold">Amounts Mentioned:</span>
+                                <div class="text-white bg-dark p-1 rounded" x-text="aiReport.extracted_entities.monetary_amounts.join(', ')"></div>
+                            </div>
+                        </template>
+                        <!-- URLs -->
+                        <template x-if="aiReport.extracted_entities.urls && aiReport.extracted_entities.urls.length > 0">
+                            <div>
+                                <span class="text-success fw-bold">URLs / Links:</span>
+                                <div class="text-white bg-dark p-1 rounded" x-text="aiReport.extracted_entities.urls.join(', ')"></div>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+
+                <hr class="border-secondary">
+
+                <!-- Timeline -->
+                <div class="mb-3">
+                    <div class="info-section-title">Timeline of Key Events</div>
+                    <template x-if="aiReport && aiReport.timeline && aiReport.timeline.length > 0">
+                        <div class="d-flex flex-column gap-2 small">
+                            <template x-for="t in aiReport.timeline">
+                                <div class="border-start border-success ps-2 py-1">
+                                    <div class="text-success fw-bold" x-text="t.timestamp"></div>
+                                    <div class="text-white" x-text="t.event"></div>
+                                    <div class="text-secondary" style="font-size: 11px;" x-text="'Importance: ' + t.importance"></div>
+                                </div>
+                            </template>
+                        </div>
+                    </template>
+                    <template x-if="!aiReport || !aiReport.timeline || aiReport.timeline.length === 0">
+                        <div class="text-secondary small">No key events found for timeline.</div>
+                    </template>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- 5. Media Viewer Modal -->
+    <div class="media-modal" x-show="modalOpen" x-transition style="display: none;">
+        <button class="media-modal-close" @click="closeMediaModal()">&times;</button>
+        <div class="media-modal-content d-flex flex-column align-items-center justify-content-center">
+            <template x-if="modalType === 'image'">
+                <img :src="modalUrl" alt="Media view large">
+            </template>
+            <template x-if="modalType === 'video'">
+                <!-- Since we have thumbnails only, video displays the thumbnail in high resolution or mock player -->
+                <div class="position-relative">
+                    <img :src="modalUrl" alt="Video frame preview">
+                    <div class="position-absolute top-50 left-50 translate-middle text-white text-center">
+                        <svg viewBox="0 0 24 24" width="64" height="64" fill="currentColor">
+                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/>
+                        </svg>
+                        <p class="mt-2 small bg-dark bg-opacity-75 rounded px-2 py-1">Video playback requires local file access</p>
+                    </div>
+                </div>
+            </template>
+            <div class="media-modal-caption" x-text="modalCaption"></div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Libraries local references loaded correctly -->
+<script src="/static/js/bootstrap.bundle.min.js"></script>
+<script src="/static/js/htmx.min.js"></script>
+<script src="/static/js/chart.umd.js"></script>
+<script src="/static/js/main.js"></script>
+<script defer src="/static/js/alpine.min.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,614 @@
+{
+  "message_location": {
+    "columns": [
+      "message_row_id",
+      "chat_row_id",
+      "latitude",
+      "longitude",
+      "place_name",
+      "place_address",
+      "url",
+      "live_location_share_duration",
+      "live_location_sequence_number",
+      "live_location_final_latitude",
+      "live_location_final_longitude",
+      "live_location_final_timestamp",
+      "map_download_status"
+    ],
+    "samples": [
+      {
+        "message_row_id": 273115,
+        "chat_row_id": 3085,
+        "latitude": 28.5064212,
+        "longitude": 77.3345262,
+        "place_name": null,
+        "place_address": null,
+        "url": null,
+        "live_location_share_duration": null,
+        "live_location_sequence_number": null,
+        "live_location_final_latitude": null,
+        "live_location_final_longitude": null,
+        "live_location_final_timestamp": null,
+        "map_download_status": 2
+      },
+      {
+        "message_row_id": 273117,
+        "chat_row_id": 3085,
+        "latitude": 28.5064043,
+        "longitude": 77.3345078,
+        "place_name": null,
+        "place_address": null,
+        "url": null,
+        "live_location_share_duration": 28799,
+        "live_location_sequence_number": 1731171935698001,
+        "live_location_final_latitude": 28.508286,
+        "live_location_final_longitude": 77.330803,
+        "live_location_final_timestamp": 1731173873701,
+        "map_download_status": 0
+      },
+      {
+        "message_row_id": 314147,
+        "chat_row_id": 4587,
+        "latitude": 28.5735938,
+        "longitude": 77.2675812,
+        "place_name": null,
+        "place_address": null,
+        "url": null,
+        "live_location_share_duration": null,
+        "live_location_sequence_number": null,
+        "live_location_final_latitude": null,
+        "live_location_final_longitude": null,
+        "live_location_final_timestamp": null,
+        "map_download_status": 2
+      },
+      {
+        "message_row_id": 328294,
+        "chat_row_id": 4349,
+        "latitude": 28.6839085,
+        "longitude": 77.2217214,
+        "place_name": null,
+        "place_address": null,
+        "url": null,
+        "live_location_share_duration": 3357,
+        "live_location_sequence_number": 1744088938631001,
+        "live_location_final_latitude": 28.684066,
+        "live_location_final_longitude": 77.221754,
+        "live_location_final_timestamp": 1744089948324,
+        "map_download_status": 0
+      },
+      {
+        "message_row_id": 357150,
+        "chat_row_id": 4349,
+        "latitude": 28.6125368,
+        "longitude": 77.2472108,
+        "place_name": null,
+        "place_address": null,
+        "url": null,
+        "live_location_share_duration": null,
+        "live_location_sequence_number": null,
+        "live_location_final_latitude": null,
+        "live_location_final_longitude": null,
+        "live_location_final_timestamp": null,
+        "map_download_status": 2
+      }
+    ]
+  },
+  "message_vcard": {
+    "columns": [
+      "_id",
+      "message_row_id",
+      "vcard"
+    ],
+    "samples": [
+      {
+        "_id": 41,
+        "message_row_id": 251498,
+        "vcard": "BEGIN:VCARD\nVERSION:3.0\nN:Dseu;Dherraj;;;\nFN:Dherraj Dseu\nTEL;type=Mobile;waid=918745948987:+91 87459 48987\nEND:VCARD"
+      },
+      {
+        "_id": 42,
+        "message_row_id": 251501,
+        "vcard": "BEGIN:VCARD\nVERSION:3.0\nN:Dseu;shamia;;;\nFN:shamia Dseu\nTEL;type=Mobile;waid=919555906181:+91 95559 06181\nEND:VCARD"
+      },
+      {
+        "_id": 47,
+        "message_row_id": 294929,
+        "vcard": "BEGIN:VCARD\nVERSION:3.0\nN:B;Dev;Sec;;\nFN:Dev Sec B\nTEL;type=Mobile;waid=919582370782:+91 95823 70782\nPHOTO;BASE64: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\nEND:VCARD"
+      },
+      {
+        "_id": 49,
+        "message_row_id": 306506,
+        "vcard": "BEGIN:VCARD\nVERSION:3.0\nN:;Balram;;;\nFN:Balram\nTEL;type=Mobile;waid=917065835612:+91 70658 35612\nEND:VCARD"
+      },
+      {
+        "_id": 51,
+        "message_row_id": 313854,
+        "vcard": "BEGIN:VCARD\nVERSION:3.0\nN:Online;Shubham Mishra;IITM;;\nFN:Shubham Mishra IITM Online\nTEL;type=Mobile;waid=919354801641:+91 93548 01641\nEND:VCARD"
+      }
+    ]
+  },
+  "message_call_log": {
+    "columns": [
+      "message_row_id",
+      "call_log_row_id"
+    ],
+    "samples": [
+      {
+        "message_row_id": 226367,
+        "call_log_row_id": 2676
+      },
+      {
+        "message_row_id": 226489,
+        "call_log_row_id": 2677
+      },
+      {
+        "message_row_id": 229270,
+        "call_log_row_id": 2688
+      },
+      {
+        "message_row_id": 230153,
+        "call_log_row_id": 2690
+      },
+      {
+        "message_row_id": 239112,
+        "call_log_row_id": 2953
+      }
+    ]
+  },
+  "message_quoted": {
+    "columns": [
+      "message_row_id",
+      "chat_row_id",
+      "parent_message_chat_row_id",
+      "from_me",
+      "sender_jid_row_id",
+      "key_id",
+      "timestamp",
+      "message_type",
+      "origin",
+      "text_data",
+      "payment_transaction_id",
+      "lookup_tables",
+      "quoted_source",
+      "quoted_type"
+    ],
+    "samples": [
+      {
+        "message_row_id": 239101,
+        "chat_row_id": 4007,
+        "parent_message_chat_row_id": 4007,
+        "from_me": 0,
+        "sender_jid_row_id": 9702,
+        "key_id": "E15CE685EC7C9EB9F476BED365BDF1B5",
+        "timestamp": 1718376458000,
+        "message_type": 66,
+        "origin": 0,
+        "text_data": "Which class are you all from?",
+        "payment_transaction_id": null,
+        "lookup_tables": 0,
+        "quoted_source": null,
+        "quoted_type": null
+      },
+      {
+        "message_row_id": 239107,
+        "chat_row_id": 4007,
+        "parent_message_chat_row_id": 4007,
+        "from_me": 0,
+        "sender_jid_row_id": 9702,
+        "key_id": "E15CE685EC7C9EB9F476BED365BDF1B5",
+        "timestamp": 1718376458000,
+        "message_type": 66,
+        "origin": 0,
+        "text_data": "Which class are you all from?",
+        "payment_transaction_id": null,
+        "lookup_tables": 0,
+        "quoted_source": null,
+        "quoted_type": null
+      },
+      {
+        "message_row_id": 239200,
+        "chat_row_id": 4007,
+        "parent_message_chat_row_id": 4007,
+        "from_me": 0,
+        "sender_jid_row_id": 608,
+        "key_id": "3EB042669EF4BAF55AC2CB",
+        "timestamp": 1718383774000,
+        "message_type": 1,
+        "origin": 0,
+        "text_data": "*Night Coders Presents: First Online Class on Cybersecurity!*\n\n*We will also discuss hacking techniques, provide valuable tips, and explain how our club can assist you with exam-related problems and accessing premium resources for free.*\n\n*Cybersecurity is for Everyone!*\n*This class is open to all students, not just CS majors. If you encounter any problems, we're always here to help.*\n\n*Class Timing: 6 to 7 PM*\n*For EC & CS Students*\n\n*React if you’re ready to join! 👍*",
+        "payment_transaction_id": null,
+        "lookup_tables": 0,
+        "quoted_source": null,
+        "quoted_type": null
+      },
+      {
+        "message_row_id": 239270,
+        "chat_row_id": 4007,
+        "parent_message_chat_row_id": 4007,
+        "from_me": 0,
+        "sender_jid_row_id": 608,
+        "key_id": "3EB06D091816DD39FA33B5",
+        "timestamp": 1718461122000,
+        "message_type": 1,
+        "origin": 0,
+        "text_data": null,
+        "payment_transaction_id": null,
+        "lookup_tables": 0,
+        "quoted_source": null,
+        "quoted_type": null
+      },
+      {
+        "message_row_id": 240496,
+        "chat_row_id": 4007,
+        "parent_message_chat_row_id": 4007,
+        "from_me": 0,
+        "sender_jid_row_id": 608,
+        "key_id": "3EB0EF241B675050804CDA",
+        "timestamp": 0,
+        "message_type": 0,
+        "origin": 0,
+        "text_data": "*🦠 Top Virus Making Commands From Notepad 🦠*\n\n*1. Disable Internet Permanently* \n*2. Delete Key Registry Files*\n*3. Endless Notepads*\n*4. Popping Cd Drive*\n*5. Endless Enter*",
+        "payment_transaction_id": null,
+        "lookup_tables": 0,
+        "quoted_source": null,
+        "quoted_type": null
+      }
+    ]
+  },
+  "message_vcard_jid": {
+    "columns": [
+      "_id",
+      "vcard_jid_row_id",
+      "vcard_row_id",
+      "message_row_id"
+    ],
+    "samples": [
+      {
+        "_id": 169,
+        "vcard_jid_row_id": 5269,
+        "vcard_row_id": 55,
+        "message_row_id": 347578
+      },
+      {
+        "_id": 171,
+        "vcard_jid_row_id": 170174,
+        "vcard_row_id": 58,
+        "message_row_id": 354695
+      },
+      {
+        "_id": 176,
+        "vcard_jid_row_id": 11433,
+        "vcard_row_id": 65,
+        "message_row_id": 391108
+      },
+      {
+        "_id": 180,
+        "vcard_jid_row_id": 261346,
+        "vcard_row_id": 69,
+        "message_row_id": 436684
+      },
+      {
+        "_id": 181,
+        "vcard_jid_row_id": 144,
+        "vcard_row_id": 71,
+        "message_row_id": 437435
+      }
+    ]
+  },
+  "group_participants": {
+    "columns": [
+      "_id",
+      "gjid",
+      "jid",
+      "admin",
+      "pending",
+      "sent_sender_key"
+    ],
+    "samples": [
+      {
+        "_id": 46,
+        "gjid": "919460266116-1586764610@g.us",
+        "jid": "918178451433@s.whatsapp.net",
+        "admin": 0,
+        "pending": 0,
+        "sent_sender_key": 0
+      },
+      {
+        "_id": 48,
+        "gjid": "919460266116-1586764610@g.us",
+        "jid": "919999394221@s.whatsapp.net",
+        "admin": 0,
+        "pending": 0,
+        "sent_sender_key": 0
+      },
+      {
+        "_id": 49,
+        "gjid": "919460266116-1586764610@g.us",
+        "jid": "919968394375@s.whatsapp.net",
+        "admin": 1,
+        "pending": 0,
+        "sent_sender_key": 0
+      },
+      {
+        "_id": 50,
+        "gjid": "919460266116-1586764610@g.us",
+        "jid": "",
+        "admin": 0,
+        "pending": 0,
+        "sent_sender_key": 0
+      },
+      {
+        "_id": 52,
+        "gjid": "919460266116-1586764610@g.us",
+        "jid": "919968283855@s.whatsapp.net",
+        "admin": 1,
+        "pending": 0,
+        "sent_sender_key": 0
+      }
+    ]
+  },
+  "group_participant_user": {
+    "columns": [
+      "_id",
+      "group_jid_row_id",
+      "user_jid_row_id",
+      "rank",
+      "pending",
+      "add_timestamp",
+      "label",
+      "join_method",
+      "group_history_send_state"
+    ],
+    "samples": [
+      {
+        "_id": 547495,
+        "group_jid_row_id": 205031,
+        "user_jid_row_id": 204846,
+        "rank": 0,
+        "pending": 0,
+        "add_timestamp": 0,
+        "label": null,
+        "join_method": null,
+        "group_history_send_state": null
+      },
+      {
+        "_id": 547496,
+        "group_jid_row_id": 205031,
+        "user_jid_row_id": 204870,
+        "rank": 0,
+        "pending": 0,
+        "add_timestamp": 0,
+        "label": null,
+        "join_method": null,
+        "group_history_send_state": null
+      },
+      {
+        "_id": 547497,
+        "group_jid_row_id": 205031,
+        "user_jid_row_id": 204884,
+        "rank": 0,
+        "pending": 0,
+        "add_timestamp": 0,
+        "label": null,
+        "join_method": null,
+        "group_history_send_state": null
+      },
+      {
+        "_id": 547498,
+        "group_jid_row_id": 205031,
+        "user_jid_row_id": 204834,
+        "rank": 0,
+        "pending": 0,
+        "add_timestamp": 0,
+        "label": null,
+        "join_method": null,
+        "group_history_send_state": null
+      },
+      {
+        "_id": 547499,
+        "group_jid_row_id": 205031,
+        "user_jid_row_id": 204880,
+        "rank": 0,
+        "pending": 0,
+        "add_timestamp": 0,
+        "label": null,
+        "join_method": null,
+        "group_history_send_state": null
+      }
+    ]
+  },
+  "group_participant_device": {
+    "columns": [
+      "_id",
+      "group_participant_row_id",
+      "device_jid_row_id",
+      "sent_sender_key",
+      "sent_add_on_sender_key",
+      "sent_sender_key_bucket"
+    ],
+    "samples": [
+      {
+        "_id": 817295,
+        "group_participant_row_id": 358009,
+        "device_jid_row_id": 26960,
+        "sent_sender_key": 0,
+        "sent_add_on_sender_key": 0,
+        "sent_sender_key_bucket": null
+      },
+      {
+        "_id": 827269,
+        "group_participant_row_id": 358821,
+        "device_jid_row_id": 66787,
+        "sent_sender_key": 0,
+        "sent_add_on_sender_key": 0,
+        "sent_sender_key_bucket": null
+      },
+      {
+        "_id": 834576,
+        "group_participant_row_id": 331361,
+        "device_jid_row_id": 11029,
+        "sent_sender_key": 0,
+        "sent_add_on_sender_key": 0,
+        "sent_sender_key_bucket": null
+      },
+      {
+        "_id": 834577,
+        "group_participant_row_id": 331361,
+        "device_jid_row_id": 11030,
+        "sent_sender_key": 0,
+        "sent_add_on_sender_key": 0,
+        "sent_sender_key_bucket": null
+      },
+      {
+        "_id": 843741,
+        "group_participant_row_id": 359101,
+        "device_jid_row_id": 69286,
+        "sent_sender_key": 0,
+        "sent_add_on_sender_key": 0,
+        "sent_sender_key_bucket": null
+      }
+    ]
+  },
+  "call_log": {
+    "columns": [
+      "_id",
+      "jid_row_id",
+      "from_me",
+      "call_id",
+      "transaction_id",
+      "timestamp",
+      "video_call",
+      "duration",
+      "call_result",
+      "bytes_transferred",
+      "group_jid_row_id",
+      "is_joinable_group_call",
+      "call_creator_device_jid_row_id",
+      "call_random_id",
+      "call_link_row_id",
+      "is_dnd_mode_on",
+      "call_type",
+      "offer_silence_reason",
+      "scheduled_id",
+      "telecom_uuid",
+      "terminated_by_device_switch"
+    ],
+    "samples": [
+      {
+        "_id": 720,
+        "jid_row_id": 476,
+        "from_me": 0,
+        "call_id": "call:742240EC8D5C51B3A640F52A5F67BAE2",
+        "transaction_id": -1,
+        "timestamp": 1619782353000,
+        "video_call": 0,
+        "duration": 21,
+        "call_result": 5,
+        "bytes_transferred": 52036,
+        "group_jid_row_id": 0,
+        "is_joinable_group_call": 0,
+        "call_creator_device_jid_row_id": 0,
+        "call_random_id": null,
+        "call_link_row_id": 0,
+        "is_dnd_mode_on": null,
+        "call_type": null,
+        "offer_silence_reason": null,
+        "scheduled_id": null,
+        "telecom_uuid": null,
+        "terminated_by_device_switch": null
+      },
+      {
+        "_id": 721,
+        "jid_row_id": 199,
+        "from_me": 0,
+        "call_id": "call:869B81A9A2165B33C0CEC00380690086",
+        "transaction_id": -1,
+        "timestamp": 1619832114000,
+        "video_call": 1,
+        "duration": 0,
+        "call_result": 2,
+        "bytes_transferred": 13336,
+        "group_jid_row_id": 0,
+        "is_joinable_group_call": 0,
+        "call_creator_device_jid_row_id": 0,
+        "call_random_id": null,
+        "call_link_row_id": 0,
+        "is_dnd_mode_on": null,
+        "call_type": null,
+        "offer_silence_reason": null,
+        "scheduled_id": null,
+        "telecom_uuid": null,
+        "terminated_by_device_switch": null
+      },
+      {
+        "_id": 722,
+        "jid_row_id": 199,
+        "from_me": 1,
+        "call_id": "call:C03BB10390B0636EFBC5B070E0EC5C57",
+        "transaction_id": -1,
+        "timestamp": 1619838165491,
+        "video_call": 1,
+        "duration": 0,
+        "call_result": 2,
+        "bytes_transferred": 12608,
+        "group_jid_row_id": 0,
+        "is_joinable_group_call": 0,
+        "call_creator_device_jid_row_id": 0,
+        "call_random_id": null,
+        "call_link_row_id": 0,
+        "is_dnd_mode_on": null,
+        "call_type": null,
+        "offer_silence_reason": null,
+        "scheduled_id": null,
+        "telecom_uuid": null,
+        "terminated_by_device_switch": null
+      },
+      {
+        "_id": 723,
+        "jid_row_id": 199,
+        "from_me": 1,
+        "call_id": "call:C01525D720957E74DE4CED51C97C4073",
+        "transaction_id": -1,
+        "timestamp": 1619842408661,
+        "video_call": 0,
+        "duration": 17,
+        "call_result": 5,
+        "bytes_transferred": 93124,
+        "group_jid_row_id": 0,
+        "is_joinable_group_call": 0,
+        "call_creator_device_jid_row_id": 0,
+        "call_random_id": null,
+        "call_link_row_id": 0,
+        "is_dnd_mode_on": null,
+        "call_type": null,
+        "offer_silence_reason": null,
+        "scheduled_id": null,
+        "telecom_uuid": null,
+        "terminated_by_device_switch": null
+      },
+      {
+        "_id": 724,
+        "jid_row_id": 199,
+        "from_me": 0,
+        "call_id": "call:CAB6BC5CBDF51EE1130EA95EE5129776",
+        "transaction_id": -1,
+        "timestamp": 1619842469000,
+        "video_call": 1,
+        "duration": 498,
+        "call_result": 5,
+        "bytes_transferred": 18659645,
+        "group_jid_row_id": 0,
+        "is_joinable_group_call": 0,
+        "call_creator_device_jid_row_id": 0,
+        "call_random_id": null,
+        "call_link_row_id": 0,
+        "is_dnd_mode_on": null,
+        "call_type": null,
+        "offer_silence_reason": null,
+        "scheduled_id": null,
+        "telecom_uuid": null,
+        "terminated_by_device_switch": null
+      }
+    ]
+  }
+}

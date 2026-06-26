@@ -1,0 +1,136 @@
+{
+  "message_add_on": {
+    "columns": [
+      "_id",
+      "chat_row_id",
+      "from_me",
+      "key_id",
+      "sender_jid_row_id",
+      "parent_message_row_id",
+      "timestamp",
+      "status",
+      "message_add_on_type",
+      "received_timestamp",
+      "expiry_duration_in_secs",
+      "server_timestamp",
+      "expiry_timestamp",
+      "expiry_type"
+    ],
+    "samples": [
+      {
+        "_id": 3880,
+        "chat_row_id": 3688,
+        "from_me": 1,
+        "key_id": "1B914DA7FD3948A4A0AF14C0F58E96B6",
+        "sender_jid_row_id": -1,
+        "parent_message_row_id": 231052,
+        "timestamp": 1711266312243,
+        "status": 4,
+        "message_add_on_type": 67,
+        "received_timestamp": 0,
+        "expiry_duration_in_secs": null,
+        "server_timestamp": 1711266312000,
+        "expiry_timestamp": null,
+        "expiry_type": null
+      },
+      {
+        "_id": 4181,
+        "chat_row_id": 3688,
+        "from_me": 1,
+        "key_id": "D4DBB2D6D50DB45320EB76733BDA8E13",
+        "sender_jid_row_id": -1,
+        "parent_message_row_id": 236977,
+        "timestamp": 1716615839276,
+        "status": 4,
+        "message_add_on_type": 67,
+        "received_timestamp": 0,
+        "expiry_duration_in_secs": null,
+        "server_timestamp": 1716615839000,
+        "expiry_timestamp": null,
+        "expiry_type": 0
+      },
+      {
+        "_id": 4191,
+        "chat_row_id": 3688,
+        "from_me": 1,
+        "key_id": "BCC82C151708F9A22A46D09219A2E392",
+        "sender_jid_row_id": -1,
+        "parent_message_row_id": 237643,
+        "timestamp": 1717313722298,
+        "status": 4,
+        "message_add_on_type": 67,
+        "received_timestamp": 0,
+        "expiry_duration_in_secs": null,
+        "server_timestamp": 1717313722000,
+        "expiry_timestamp": null,
+        "expiry_type": 0
+      },
+      {
+        "_id": 4201,
+        "chat_row_id": 3688,
+        "from_me": 1,
+        "key_id": "F00BC48F97E059D23859DBE9E1076CE2",
+        "sender_jid_row_id": -1,
+        "parent_message_row_id": 237981,
+        "timestamp": 1717603221855,
+        "status": 4,
+        "message_add_on_type": 67,
+        "received_timestamp": 0,
+        "expiry_duration_in_secs": null,
+        "server_timestamp": 1717603222000,
+        "expiry_timestamp": null,
+        "expiry_type": 0
+      },
+      {
+        "_id": 4237,
+        "chat_row_id": 4007,
+        "from_me": 0,
+        "key_id": "62451C11D5B0A9DA4F2B6FCF63DF6377",
+        "sender_jid_row_id": 19835,
+        "parent_message_row_id": 238922,
+        "timestamp": 1718289562000,
+        "status": 17,
+        "message_add_on_type": 56,
+        "received_timestamp": 1718289657847,
+        "expiry_duration_in_secs": null,
+        "server_timestamp": 1718289562000,
+        "expiry_timestamp": null,
+        "expiry_type": 0
+      }
+    ]
+  },
+  "message_add_on_reaction": {
+    "columns": [
+      "message_add_on_row_id",
+      "reaction",
+      "sender_timestamp"
+    ],
+    "samples": [
+      {
+        "message_add_on_row_id": 4237,
+        "reaction": "✌️",
+        "sender_timestamp": 1718289560410
+      },
+      {
+        "message_add_on_row_id": 4347,
+        "reaction": "👍",
+        "sender_timestamp": 1718383820134
+      },
+      {
+        "message_add_on_row_id": 4348,
+        "reaction": "👍",
+        "sender_timestamp": 1718383827905
+      },
+      {
+        "message_add_on_row_id": 4349,
+        "reaction": "👍",
+        "sender_timestamp": 1718383913290
+      },
+      {
+        "message_add_on_row_id": 4350,
+        "reaction": "👍🏻",
+        "sender_timestamp": 1718383927484
+      }
+    ]
+  }
+}

@@ -1,0 +1,2 @@
+whatsapp-chat-exporter>=0.4.0
+wakdbe>=0.1.0
